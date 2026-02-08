@@ -61,7 +61,7 @@ jupyter notebook breast_cancer_classification.ipynb
 └── README.md                          # Project documentation
 ```
 
-## 🔬 Methodology
+## Methodology
 
 1. **Data Preprocessing**
    - Label encoding
@@ -94,7 +94,7 @@ jupyter notebook breast_cancer_classification.ipynb
    - Learning curves
    - Clinical performance metrics
 
-## 📈 Results
+## Results
 
 | Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 |-------|----------|-----------|--------|----------|---------|
@@ -125,11 +125,11 @@ jupyter notebook breast_cancer_classification.ipynb
 - **Jesus Esteban**
 - **Triantafyllia Giora**
 
-## 📝 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - UCI Machine Learning Repository for providing the dataset
 - Wolberg et al. (1995) for the original research

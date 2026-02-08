@@ -2,6 +2,9 @@
 .ipynb_checkpoints
 */.ipynb_checkpoints/*
 
+# Old/legacy files
+CO2_project.ipynb
+
 # Python
 __pycache__/
 *.py[cod]
