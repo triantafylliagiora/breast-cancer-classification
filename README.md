@@ -1,138 +1,73 @@
-# Breast Cancer Classification using Machine Learning
+# Breast cancer classification from biopsy cell features
 
-A comprehensive machine learning project for classifying breast tumors as benign or malignant using the Wisconsin Diagnostic Breast Cancer Dataset. This project was completed as part of a master's level course in machine learning.
+Can a few numbers measured on cell nuclei tell a benign breast tumour from a malignant one? We compared Logistic Regression, Random Forest, Gradient Boosting and a soft-voting ensemble on the Breast Cancer Wisconsin (Diagnostic) dataset, paying particular attention to missed cancers.
 
-## Project Overview
+Course project (Machine Learning), MSc Applied Computational Life Sciences, ZHAW, by Jesus Esteban and Triantafyllia Giora.
 
-This project implements and compares multiple machine learning models to accurately diagnose breast cancer from fine needle aspiration (FNA) biopsy images. The goal is to develop a reliable classification system that can assist medical professionals in early cancer detection.
+## Result in one line
 
-**Best Model Performance:**
-- **Voting Ensemble**: 99.12% Accuracy, 98.81% Balanced Accuracy, 99.89% ROC-AUC
+The voting ensemble classified 113 of 114 held-out test samples correctly (**99.1% accuracy, ROC-AUC 0.997**) and missed 1 of 42 cancers. Because the test set is small, 5-fold cross-validation on the training data gives the more realistic estimate: **97.6% ± 0.8% accuracy, ROC-AUC 0.994 ± 0.005**.
 
-## Key Features
+## Data
 
-- **Comprehensive EDA**: Detailed exploratory data analysis with visualizations
-- **Multiple Models**: Logistic Regression, Random Forest, Gradient Boosting
-- **Imbalance Handling**: SMOTE, undersampling, and class weighting techniques
-- **Hyperparameter Tuning**: Grid search optimization for best performance
-- **Ensemble Methods**: Soft voting classifier combining all models
-- **Clinical Metrics**: Sensitivity, specificity, and false negative analysis
+569 fine-needle aspiration (FNA) samples, 357 benign and 212 malignant (Wolberg et al., 1995). Each sample has 30 features: the mean, standard error and worst value of 10 nucleus measurements (radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension). The notebook loads the copy bundled with scikit-learn, so it runs without a download.
 
-## Dataset
+![Distributions of five key features by diagnosis](figures/feature_distributions.png)
 
-**Source:** [UCI Machine Learning Repository](https://archive.ics.uci.edu/ml/datasets/Breast+Cancer+Wisconsin+(Diagnostic))
+## Method
 
-- **Samples**: 569 patients
-- **Features**: 30 numeric features (mean, SE, and worst values for 10 nuclear characteristics)
-- **Target**: Malignant (M) or Benign (B)
-- **Class Distribution**: 62.7% Benign, 37.3% Malignant
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.8+
-- pip package manager
-
-### Installation
-
-1. Clone this repository:
-```bash
-git clone https://github.com/yourusername/breast-cancer-classification.git
-cd breast-cancer-classification
-```
-
-2. Install required packages:
-```bash
-pip install -r requirements.txt
-```
-
-3. Launch Jupyter Notebook:
-```bash
-jupyter notebook breast_cancer_classification.ipynb
-```
-
-## Project Structure
-
-```
-├── breast_cancer_classification.ipynb  # Main analysis notebook (cleaned)
-├── CO2_project.ipynb                  # Original notebook (legacy)
-├── requirements.txt                    # Python dependencies
-└── README.md                          # Project documentation
-```
-
-## Methodology
-
-1. **Data Preprocessing**
-   - Label encoding
-   - Train-test split (80/20, stratified)
-   - Feature scaling (for Logistic Regression)
-
-2. **Exploratory Data Analysis**
-   - Class distribution analysis
-   - Feature correlation heatmaps
-   - Distribution plots for key predictors
-
-3. **Model Development**
-   - Baseline: Logistic Regression
-   - Model 1: Random Forest Classifier
-   - Model 2: Gradient Boosting Classifier
-   - Final: Voting Ensemble (Soft Voting)
-
-4. **Imbalance Handling**
-   - SMOTE (Synthetic Minority Over-sampling)
-   - Random Undersampling
-   - Class Weight Balancing
-
-5. **Hyperparameter Optimization**
-   - Grid Search with 5-fold cross-validation
-   - Balanced accuracy as scoring metric
-
-6. **Model Evaluation**
-   - Confusion matrices
-   - ROC curves
-   - Learning curves
-   - Clinical performance metrics
+1. Stratified 80/20 train/test split (455 / 114 samples). The test set is used only for the final evaluation.
+2. Compared four ways of handling the 63/37 class imbalance (none, class weights, SMOTE, undersampling) with 5-fold cross-validation on the training set. SMOTE and undersampling sit inside the pipeline, so they only ever see training folds.
+3. Tuned Random Forest and Gradient Boosting with grid search (5-fold CV, scored on balanced accuracy).
+4. Combined Logistic Regression + SMOTE, the tuned Random Forest and Gradient Boosting + SMOTE in a soft-voting ensemble.
+5. Evaluated on the test set with clinical metrics (sensitivity, specificity, missed cancers), then cross-validated the ensemble to see how stable the numbers are.
 
 ## Results
 
-| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
-|-------|----------|-----------|--------|----------|---------|
-| Logistic Regression + SMOTE | 97.37% | 95.24% | 95.24% | 95.24% | 99.71% |
-| Random Forest (Tuned) | 98.25% | 100.00% | 95.24% | 97.56% | 99.65% |
-| Gradient Boosting + SMOTE | 98.25% | 97.56% | 95.24% | 96.39% | 99.94% |
-| **Voting Ensemble** | **99.12%** | **100.00%** | **97.62%** | **98.80%** | **99.89%** |
+Held-out test set (114 samples, 42 malignant):
 
-## Clinical Considerations
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Missed cancers |
+|---|---|---|---|---|---|---|
+| Logistic Regression + SMOTE | 0.974 | 0.976 | 0.952 | 0.964 | 0.994 | 2 |
+| Random Forest (tuned) | 0.974 | 1.000 | 0.929 | 0.963 | 0.993 | 3 |
+| Gradient Boosting + SMOTE (tuned) | 0.982 | 0.976 | 0.976 | 0.976 | 0.998 | 1 |
+| **Voting ensemble** | **0.991** | **1.000** | **0.976** | **0.988** | **0.997** | **1** |
 
-- The Voting Ensemble achieved **1 false negative** out of 42 malignant cases (2.38% miss rate)
-- While metrics are excellent, this demonstrates that no model is perfect
-- Recommended use: **Decision support tool** alongside expert clinical judgment
-- High cost of false negatives in medical diagnosis requires careful threshold tuning
+Voting ensemble, 5-fold cross-validation on the training set (455 samples):
 
-## Technologies Used
+| Accuracy | Balanced accuracy | ROC-AUC | Recall (malignant) |
+|---|---|---|---|
+| 0.976 ± 0.008 | 0.974 ± 0.009 | 0.994 ± 0.005 | 0.965 ± 0.022 |
 
-- **Python 3.8+**
-- **pandas**: Data manipulation
-- **NumPy**: Numerical computing
-- **scikit-learn**: Machine learning models
-- **imbalanced-learn**: Handling class imbalance
-- **matplotlib & seaborn**: Data visualization
-- **Jupyter Notebook**: Interactive development
+<p float="left">
+  <img src="figures/roc_curves.png" width="52%" alt="ROC curves of all models on the test set" />
+  <img src="figures/confusion_matrix_ensemble.png" width="46%" alt="Confusion matrix of the voting ensemble" />
+</p>
+
+## What we learned
+
+- **A missed cancer matters more than accuracy.** The ensemble's cross-validated recall on malignant samples is about 96.5%, so roughly 1 cancer in 30 would still be missed. Lowering the decision threshold would trade false alarms for fewer missed cancers, which is the right trade in a screening setting.
+- **Small test sets flatter models.** On 114 samples a single error is almost one percentage point. The cross-validated numbers are a few points lower than the test-set numbers and are the ones we would quote.
+- **Imbalance handling barely mattered here.** Across models, the choice of method changed cross-validated balanced accuracy by at most about 1.6 points; a 63/37 split is mild.
+
+## Run it
+
+```bash
+git clone https://github.com/triantafylliagiora/breast-cancer-classification.git
+cd breast-cancer-classification
+pip install -r requirements.txt
+jupyter notebook breast_cancer_classification.ipynb
+```
+
+The full notebook runs in under 2 minutes on a laptop (most of it is the grid search). All random steps use seed 42.
+
+## Reference
+
+Wolberg W.H., Street W.N., Mangasarian O.L. (1995). Breast Cancer Wisconsin (Diagnostic). UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B
 
 ## Authors
 
-- **Jesus Esteban**
-- **Triantafyllia Giora**
+- Jesus Esteban
+- Triantafyllia Giora ([@triantafylliagiora](https://github.com/triantafylliagiora))
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- UCI Machine Learning Repository for providing the dataset
-- Wolberg et al. (1995) for the original research
-- Course instructors and peers for valuable feedback
-
-
+MIT licence, see `LICENSE`.
